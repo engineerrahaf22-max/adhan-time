@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azan App</title>
+    <style>
+      :root {
+        --bg1: #eef2ff;
+        --bg2: #e0f2fe;
+        --card: #ffffff;
+        --primary: #746fdad2;
+        --accent: #0ea5e9;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e5e7eb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #7ea589, #8148e5);
+        color: var(--text);
+      }
+      .container {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 16px;
+        width: 360px;
+        border: 1px solid var(--border);
+      }
+      h2 {
+        margin: 0 0 12px;
+      }
+      .inputs {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      input {
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        outline: none;
+      }
+      button {
+        padding: 10px 14px;
+        border: none;
+        border-radius: 10px;
+        background: var(--primary);
+        color: white;
+        cursor: pointer;
+      }
+      .jj{
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        font-weight: bold;
+        text-align: center;
+      }
+      .header {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        font-weight: bold;
+        text-align: center;
+      }
+      .grid {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .card {
+        padding: 10px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ffffff, #f1f5f9);
+        border: 1px solid var(--border);
+      }
+      .name {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .time {
+        font-size: 16px;
+        font-weight: bold;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+
+    <body>
+    <div class="container">
+      <h2>Prayer Times</h2>
+      <div class="inputs">
+        <input type="text" id="date" placeholder="DD-MM-YYYY">
+        <input type="text" id="city" placeholder="City">
+        <input type="text" id="country" placeholder="Country code (e.g. GB)">
+        <button onclick="fetchAPI()">Get Times</button>
+      </div>
+      <div id="result"></div>
+    </div>
+
+<script>
+    const API_URL  ="https://api.aladhan.com/v1";
+   
+    const fetchAPI =async ()=>{
+
+          const date = document.getElementById("date").value;
+          const city =document.getElementById("city").value;
+          const country =document.getElementById("country").value;
+          const routeByCity =`/timingsByCity/${date}?city=${city}&country=${country}`;
+
+          if(!date || !city || !country) return;
+        
+          try{
+            const res = await fetch(API_URL + routeByCity);
+          const data = await res.json();
+          
+          const timings = data.data.timings;
+
+          const main =["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
+          const now =time();
+
+          for (let i = 0; i < main.length; i++) {
+            const prayerName = main[i]; 
+            if (timings[prayerName] > now) { 
+              nextprayer = prayerName;
+              nexttime = timings[prayerName];
+              break;
+              }
+            }
+          
+          if (!nextprayer) {
+            nextprayer = "Fajr";
+            nexttime = timings[nextprayer];
+          }
+
+
+
+          let html =`<div class="header"> ${city}-${country} </div>`;
+
+          html += `<div class="grid">`;
+
+            for(let key of main ){
+              if (timings[key]){
+                html +=`
+                <div class="card">
+                  <div class="name">${key}</div>
+                  <div class="time">${timings[key]}</div>
+                </div>
+                ` ;
+              }
+            }
+            
+            html +=`</div>`;
+
+            html += `<div class="jj">Next Adhan : ${nextprayer} : ${nexttime}</div>`;
+
+
+          function time(){
+
+            const now = new Date();
+
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+
+            return `${hours}:${minutes}`;  }
+
+            document.getElementById("result").innerHTML = html ;
+          }catch(e){
+            console.log(e);
+          }
+    };
+    fetchAPI();
+</script>
+</body>
+</html>
